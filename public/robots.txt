@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tokenforge-quynhchi2109.vercel.app/sitemap.xml
