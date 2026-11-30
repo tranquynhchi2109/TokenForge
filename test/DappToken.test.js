@@ -38,4 +38,15 @@ contract("DappToken", ([admin,a,b,c]) => {
     await t.approve(b,u(100),{from:a}); await expectRevert(t.transferFrom(a,c,u(100),{from:b}));
     assert.equal(String(await t.allowance(a,b)),u(100));
   });
+  it("rejects zero spender and keeps total supply after transfers",async()=>{
+    await expectRevert(t.approve("0x0000000000000000000000000000000000000000",u(1)));
+    await t.transfer(a,u(100));await t.transfer(b,u(70),{from:a});
+    assert.equal(String(await t.totalSupply()),u(1000000));
+    assert.equal(String(await t.balanceOf(a)),u(30));assert.equal(String(await t.balanceOf(b)),u(70));
+  });
+  it("replaces allowance and rejects revoked spender",async()=>{
+    await t.transfer(a,u(20));await t.approve(b,u(10),{from:a});await t.approve(b,u(4),{from:a});
+    assert.equal(String(await t.allowance(a,b)),u(4));
+    await t.approve(b,0,{from:a});await expectRevert(t.transferFrom(a,c,u(1),{from:b}));
+  });
 });

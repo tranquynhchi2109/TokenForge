@@ -40,4 +40,20 @@ contract("TokenSale",([admin,a,b])=>{
   await s.acceptOwnership({from:a});assert.equal(await s.owner(),a);await revert(s.setRate(5,{from:admin}));
   await revert(s.renounceOwnership({from:a}));
  });
+ it("requires allowance and valid inventory amount",async()=>{
+  await revert(s.addInventory(u(1)));await revert(s.addInventory(0));
+  await t.approve(s.address,u(25));const r=await s.addInventory(u(25));
+  assert.equal(String(await s.availableTokens()),u(525));assert(r.logs.some(l=>l.event==="InventoryAdded"));
+ });
+ it("rejects zero minimum and rate above maximum",async()=>{
+  await revert(s.buyTokensWithMinimum(0,{from:a,value:u("0.01")}));await revert(s.setRate(1000001));
+  assert.equal(String(await s.rate()),"1000");
+ });
+ it("accepts exact remaining inventory and rejects subsequent purchase",async()=>{
+  await s.buyTokens({from:a,value:u("0.5")});assert.equal(String(await s.availableTokens()),"0");
+  await revert(s.buyTokens({from:b,value:u("0.001")}));assert.equal(String(await s.tokensSold()),u(500));
+ });
+ it("rejects withdrawal before funding and prevents changes after closure",async()=>{
+  await revert(s.withdrawETH());await s.closeSale();await revert(s.setRate(2000));await revert(s.addInventory(u(1)));await revert(s.closeSale());
+ });
 });

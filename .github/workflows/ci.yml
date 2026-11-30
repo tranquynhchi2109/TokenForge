@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run compile
       - name: Start Ganache and run contract tests
@@ -27,5 +27,12 @@ jobs:
           done
           npm run migrate
           npm run export:local
-          npm test
+          set -o pipefail
+          npm test 2>&1 | tee contract-test-results.txt
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contract-test-results
+          path: contract-test-results.txt
+          if-no-files-found: warn

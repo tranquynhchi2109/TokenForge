@@ -10,7 +10,7 @@ Solidity 0.8.24 · Truffle 5.11.5 · Ganache 7 · OpenZeppelin 5 · React 18 · 
 
 ## Quick start
 
-Use Node.js 20 (legacy Truffle compatibility). In terminal 1:
+Use Node.js 22 (same as Vercel; Truffle/Ganache are legacy). In terminal 1:
 
 ```sh
 npm install
@@ -79,11 +79,13 @@ The deployment script writes public addresses into src/deployments.json. You can
 
 ## Testing
 
+See [technical diagrams](docs/ARCHITECTURE.md), [console walkthrough](docs/CONSOLE.md), and [evidence checklist](docs/VERIFICATION.md).
+
 Run npm test with Ganache active. The suite covers initialization, transfer, allowance, purchase accounting, rejected transactions, pause/close, withdrawal, ownership and access control. Actual pass/fail must be recorded after running; no results are fabricated.
 
 ## Scope and limitations
 
-Educational prototype, not audited. The UI uses real RPC data, no fake statistics. The transaction table stores current-session submissions; on-chain purchase history is bounded to the last 1,000 blocks. No off-chain indexer, no SQL, no mainnet deployment. Truffle/Ganache are legacy tools retained to match the course. No real investment offering.
+Educational prototype, not audited. The UI uses real RPC data, no fake statistics. The transaction table stores current-session submissions. On-chain personal token transfers, approvals, purchases and administrative events can be read in 1,000-block pages, with a jump-to-block option. This is a bounded RPC reader, not an exhaustive indexer. No off-chain indexer, no SQL, no mainnet deployment. Truffle/Ganache are legacy tools retained to match the course. No real investment offering.
 
 ## References
 
