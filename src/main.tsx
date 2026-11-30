@@ -14,6 +14,8 @@ function NavIcon({index}:{index:number}){
  const paths=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M12 3v18 M17 7l-5-4-5 4 M4 15v5h16v-5','M3 5h16a2 2 0 0 1 2 2v12H3z M16 12h5 M3 5l13-3','M4 7h16l-4-4 M20 17H4l4 4','M12 3l8 4v5c0 5-8 9-8 9s-8-4-8-9V7z M9 12l2 2 4-4','M4 6h16 M4 12h16 M4 18h16 M7 6v0','M12 3l2 3 4 1 1 4 2 1-2 2-1 4-4 1-2 3-2-3-4-1-1-4-2-2 2-1 1-4 4-1z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6'];
  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={paths[index]}/></svg>;
 }
+function walletDisconnected(){try{return sessionStorage.getItem('tokenforge:disconnected')==='1';}catch{return false;}}
+function rememberDisconnect(value:boolean){try{if(value)sessionStorage.setItem('tokenforge:disconnected','1');else sessionStorage.removeItem('tokenforge:disconnected');}catch{/* storage unavailable */}}
 function App(){
  const [page,setPage]=useState<Page>(adminArea?'Quản trị':'Tổng quan'),[net,setNet]=useState(configs['11155111']||!configs['1337']?'11155111':'1337'),[wallet,setWallet]=useState(''),[snap,setSnap]=useState(blank),[ready,setReady]=useState(false);
  const [notice,setNotice]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[hash,setHash]=useState(''),[txs,setTxs]=useState<Tx[]>([]);
@@ -21,7 +23,7 @@ function App(){
  const [events,setEvents]=useState<{hash:string;buyer:string;eth:string;tokens:string;block:number}[]>([]),[eventsNotice,setEventsNotice]=useState('');
  useEffect(()=>{document.title=page+" | TokenForge";},[page]);
  const [walletChain,setWalletChain]=useState(''),[walletChecked,setWalletChecked]=useState(false),[verifiedContext,setVerifiedContext]=useState(''),[epoch,setEpoch]=useState(0);
- const generation=useRef(0),walletRequest=useRef(0),hadAdmin=useRef(false),disconnected=useRef(false),txLock=useRef(false);
+ const generation=useRef(0),walletRequest=useRef(0),hadAdmin=useRef(false),disconnected=useRef(walletDisconnected()),txLock=useRef(false);
  const deployment=configs[net],network=networks[net],context=net+':'+wallet.toLowerCase();
  const verified=ready&&verifiedContext===context;
  const sameNetwork=walletChain===net;
@@ -70,8 +72,8 @@ function App(){
   p?.on?.('accountsChanged',update);p?.on?.('chainChanged',update);p?.on?.('disconnect',update);
   return()=>{walletRequest.current++;p?.removeListener?.('accountsChanged',update);p?.removeListener?.('chainChanged',update);p?.removeListener?.('disconnect',update);};
  },[syncWallet]);
- async function connect(){disconnected.current=false;await syncWallet(true);}
- function disconnect(){disconnected.current=true;walletRequest.current++;invalidate();setWallet('');setWalletChain('');setWalletChecked(true);setAllow('');}
+ async function connect(){disconnected.current=false;rememberDisconnect(false);await syncWallet(true);}
+ function disconnect(){disconnected.current=true;rememberDisconnect(true);walletRequest.current++;invalidate();setWallet('');setWalletChain('');setWalletChecked(true);setAllow('');}
  async function switchNetwork(){try{const p=injected();if(!p)throw Error('Chưa cài MetaMask.');const provider=new BrowserProvider(p);const chainId='0x'+Number(net).toString(16);try{await provider.send('wallet_switchEthereumChain',[{chainId}]);}catch(e){const x=e as {code?:number;info?:{error?:{code?:number}}};if(x.code!==4902&&x.info?.error?.code!==4902)throw e;await provider.send('wallet_addEthereumChain',[{chainId,chainName:network.name,rpcUrls:[network.rpc],nativeCurrency:{name:'Test Ether',symbol:'ETH',decimals:18},...(network.explorer?{blockExplorerUrls:[network.explorer]}:{})}]);}}catch(e){setNotice(errorMessage(e));}}
  async function run(action:string,call:(c:ReturnType<typeof contracts>)=>Promise<ContractTransactionResponse>){
   if(txLock.current)return;txLock.current=true;setBusy(true);setNotice('');setHash('');setStatus('Kiểm tra giao dịch');
