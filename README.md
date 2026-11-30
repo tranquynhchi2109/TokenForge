@@ -1,25 +1,218 @@
-# ◈ TokenForge
+<div align="center">
 
-**Forge the future of Web3.** — Educational ERC-20 token launchpad.
+<a href="https://tokenforge-lac.vercel.app/"><img src="docs/assets/tokenforge-banner.svg" width="100%" alt="TokenForge — Forge the future of Web3" /></a>
 
-A coursework project based on the ERC-20 / Truffle / Ganache / Crowdsale lecture. ISL is a fictional test token. Never send mainnet funds or use a real wallet.
+<br />
 
-## Stack
+**A decentralized ERC-20 launchpad built for learning.**
 
-Solidity 0.8.24 · Truffle 5.11.5 · Ganache 7 · OpenZeppelin 5 · React 18 · TypeScript · Vite · ethers v6 · MetaMask.
+*Phát hành, phân phối và quản lý tài sản số trên Ethereum.*
+
+[![Live demo](https://img.shields.io/badge/LIVE_DEMO-TokenForge-20564C?style=for-the-badge&logo=vercel&logoColor=white)](https://tokenforge-lac.vercel.app/)
+[![Launch app](https://img.shields.io/badge/OPEN-dApp-E1EBCB?style=for-the-badge&logo=ethereum&logoColor=20564C)](https://tokenforge-lac.vercel.app/app/)
+[![Sepolia](https://img.shields.io/badge/NETWORK-Sepolia-514BC5?style=for-the-badge&logo=ethereum&logoColor=white)](https://sepolia.etherscan.io/)
+
+[![CI](https://github.com/tranquynhchi2109/TokenForge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tranquynhchi2109/TokenForge/actions)
+![Tests](https://img.shields.io/badge/Unit_tests-19_defined-20564C)
+![Network](https://img.shields.io/badge/Environment-Testnet_only-F2BC76)
+
+[Overview](#overview) · [Features](#features) · [Architecture](#architecture) · [Contracts](#smart-contracts) · [Quick start](#quick-start) · [Testing](#testing) · [Deployment](#deployment)
+
+</div>
+
+---
+
+## Overview
+
+**TokenForge** là dApp phát hành và phân phối token ERC-20, cho phép người dùng mua ISL bằng ETH thử nghiệm, chuyển token, cấp quyền và tra cứu dữ liệu on-chain bằng MetaMask.
+
+Dự án cá nhân thuộc học phần **Blockchain và Ứng dụng — Trường Đại học Quy Nhơn**, vận dụng Solidity, Truffle, Ganache, Crowdsale và Web3 frontend.
+
+| TOKEN | FIXED SUPPLY | DECIMALS | INITIAL RATE |
+| :---: | :---: | :---: | :---: |
+| **ISL** | **1,000,000** | **18** | **1,000 ISL / ETH** |
+
+> [!IMPORTANT]
+> Đây là dự án học tập trên testnet, không phải nền tảng đầu tư thực tế. ISL không có giá trị tài chính được cam kết. Không gửi tài sản mainnet.
+
+## Live demo
+
+| Interface | Link | Purpose |
+| :--- | :--- | :--- |
+| Landing page | [Visit website ↗](https://tokenforge-lac.vercel.app/) | Giới thiệu TokenForge |
+| Web3 application | [Launch dApp ↗](https://tokenforge-lac.vercel.app/app/) | Mua, chuyển, ủy quyền và theo dõi tài sản |
+| Admin console | [Open admin ↗](https://tokenforge-lac.vercel.app/admin/) | Quản lý đợt mở bán |
+
+Quyền Admin được xác định từ `owner()` của hợp đồng TokenSale, không thông qua tài khoản mật khẩu.
+
+## Features
+
+| User experience | Administration |
+| :--- | :--- |
+| 🔗 Kết nối MetaMask, kiểm tra mạng | 📊 Thống kê bán token và ETH |
+| 💰 Mua ISL bằng ETH thử nghiệm | 📦 Nạp kho qua approve + addInventory |
+| 👛 Theo dõi số dư ETH và ISL | ⚙️ Điều chỉnh tỷ giá |
+| ↔️ Chuyển token trực tiếp | ⏸ Tạm dừng / tiếp tục mở bán |
+| 🔑 Cấp quyền, thu hồi, transferFrom | 🔒 Đóng bán vĩnh viễn |
+| 📜 Lịch sử Transfer, Approval, Purchase | 🏦 Rút ETH và thu hồi tồn kho |
+| 🔎 Tra cứu, lọc, phân trang theo khối | 👥 Chuyển quyền sở hữu hai bước |
+| 🖥 Giao diện responsive, thông báo tiếng Việt | 🧾 Nhật ký sự kiện quản trị |
+
+### Role-based access
+
+| Capability | Guest | User | Admin |
+| :--- | :---: | :---: | :---: |
+| Read public data | ✓ | ✓ | ✓ |
+| Buy / transfer / approve | — | ✓ | ✓ |
+| Personal on-chain history | — | ✓ | ✓ |
+| Sale management | — | — | ✓ |
+| Withdraw / ownership management | — | — | ✓ |
+
+## Tech stack
+
+<div align="center">
+
+![Solidity](https://img.shields.io/badge/Solidity-0.8.24-363636?style=for-the-badge&logo=solidity)
+![OpenZeppelin](https://img.shields.io/badge/OpenZeppelin-5.0.2-4E5EE4?style=for-the-badge&logo=openzeppelin&logoColor=white)
+![Ethereum](https://img.shields.io/badge/Ethereum-Sepolia-627EEA?style=for-the-badge&logo=ethereum&logoColor=white)
+![Ethers](https://img.shields.io/badge/Ethers.js-6.13.5-2535A0?style=for-the-badge)
+
+![React](https://img.shields.io/badge/React-18-20232A?style=for-the-badge&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6.4-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Node](https://img.shields.io/badge/Node.js-22-339933?style=for-the-badge&logo=node.js&logoColor=white)
+
+![Truffle](https://img.shields.io/badge/Truffle-5.11.5-5E464D?style=for-the-badge)
+![Ganache](https://img.shields.io/badge/Ganache-7.9.2-E4A663?style=for-the-badge)
+![MetaMask](https://img.shields.io/badge/MetaMask-Web3-F6851B?style=for-the-badge)
+![Vercel](https://img.shields.io/badge/Vercel-Hosting-000000?style=for-the-badge&logo=vercel)
+
+</div>
+
+## Architecture
+
+```mermaid
+flowchart TB
+    U["Guest / User / Admin"] --> F["TokenForge · React + Vite"]
+    F --> E["Ethers.js v6"]
+    E -->|Read state and logs| R["JSON-RPC provider"]
+    E -->|Sign transaction| W["MetaMask"]
+    R --> S
+    R --> T
+    W --> S
+    W --> T
+    subgraph B["Ethereum Sepolia / Ganache"]
+        S["TokenSale.sol"] -->|SafeERC20| T["DappToken.sol"]
+        S --> L["Event logs"]
+        T --> L
+    end
+    L -.->|Query events| R
+```
+
+Vercel phục vụ frontend tĩnh; MetaMask ký giao dịch; RPC đọc trạng thái; Smart Contract thực thi nghiệp vụ. Không cần SQL, backend lưu tài sản hoặc khóa cá nhân trên Vercel.
+
+<details>
+<summary><strong>Token purchase — sequence diagram</strong></summary>
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant F as TokenForge
+    participant W as MetaMask
+    participant S as TokenSale
+    participant T as DappToken
+    U->>F: Enter ETH amount
+    F->>S: Read rate and inventory
+    F->>W: Request purchase signature
+    W->>S: buyTokensWithMinimum + ETH
+    S->>S: Validate sale, quote, inventory
+    S->>T: Transfer ISL
+    S-->>F: Receipt / TokensPurchased
+    F->>S: Refresh state
+```
+
+</details>
+
+See [technical diagrams](docs/ARCHITECTURE.md).
+
+## Smart contracts
+
+### DappToken.sol
+
+Educational fixed-supply ERC-20. Constructor allocates all 1,000,000 ISL to the deployer.
+
+| Function | Responsibility |
+| :--- | :--- |
+| `totalSupply()` | Fixed total supply |
+| `balanceOf(address)` | Token balance |
+| `transfer(to, value)` | Direct transfer |
+| `approve(spender, value)` | Set allowance |
+| `allowance(owner, spender)` | Read allowance |
+| `transferFrom(from, to, value)` | Delegated transfer |
+
+Events: `Transfer`, `Approval`. No mint or burn function.
+
+### TokenSale.sol
+
+| Operation | Functions |
+| :--- | :--- |
+| Purchase | `buyTokens()`, `buyTokensWithMinimum()` |
+| Quote / inventory | `quote()`, `availableTokens()` |
+| Fund inventory | `addInventory()` |
+| Sale control | `setRate()`, `pause()`, `unpause()`, `closeSale()` |
+| Asset management | `withdrawETH()`, `withdrawUnsoldTokens()` |
+| Ownership | `transferOwnership()`, `acceptOwnership()` |
+
+Proposed initial allocation: 500,000 ISL for the sale and 500,000 ISL retained by the deployer. Read the current balances and exchange rate on-chain.
+
+### Sepolia contracts
+
+| Contract | Explorer |
+| :--- | :--- |
+| [DappToken.sol](contracts/DappToken.sol) | [0x4a6fe820…612b51 ↗](https://sepolia.etherscan.io/address/0x4a6fe82022b8fd61d1402b27479e61cebb612b51) |
+| [TokenSale.sol](contracts/TokenSale.sol) | [0x0952e586…739907 ↗](https://sepolia.etherscan.io/address/0x0952e586e4bf31a974c33591cb6fb07bc9739907) |
+
+```text
+Network    : Ethereum Sepolia
+Chain ID   : 11155111
+DappToken  : 0x4a6fe82022b8fd61d1402b27479e61cebb612b51
+TokenSale  : 0x0952e586e4bf31a974c33591cb6fb07bc9739907
+Sale block : 12243754
+```
+
+## Security model
+
+| Mechanism | Implementation |
+| :--- | :--- |
+| Access control | `onlyOwner` |
+| Ownership | OpenZeppelin `Ownable2Step` |
+| Reentrancy | `ReentrancyGuard` on asset-moving sale functions |
+| Token transfers | `SafeERC20` |
+| Sale lifecycle | Pause, permanent closure, rate bounds and inventory checks |
+| Purchase protection | Minimum token amount checked on-chain |
+| Frontend | Wallet, chain ID, address and contract validation |
+
+These are implemented controls, not a completed security audit. TokenSale only supports Ganache (1337) and Sepolia (11155111).
 
 ## Quick start
 
-Use Node.js 22 (same as Vercel; Truffle/Ganache are legacy). In terminal 1:
+**Requirements:** Node.js 22, npm, MetaMask.
 
-```sh
+```bash
+git clone https://github.com/tranquynhchi2109/TokenForge.git
+cd TokenForge
 npm install
+```
+
+Terminal 1:
+
+```bash
 npm run chain
 ```
 
-In terminal 2:
+Terminal 2:
 
-```sh
+```bash
 npm run compile
 npm run migrate
 npm run export:local
@@ -27,69 +220,157 @@ npm test
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. Add Ganache network to MetaMask (RPC http://127.0.0.1:7545, chain ID 1337, ETH). Import **only a disposable Ganache account** printed by the local process. Never reuse real keys. Ganache must remain running; if reset, migrate with `npx truffle migrate --reset --network development` and export again.
+Open **http://127.0.0.1:5173/**.
 
-## Contracts
+| MetaMask setting | Value |
+| :--- | :--- |
+| Network | Ganache local |
+| RPC URL | http://127.0.0.1:7545 |
+| Chain ID | 1337 |
+| Currency | ETH |
 
-- DappToken: explicit ERC-20 implementation for learning, 1,000,000 ISL, 18 decimals, fixed supply, transfer, approve, allowance, transferFrom.
-- TokenSale: prefunded inventory, initially 500,000 ISL, 1 ETH = 1,000 ISL, two-step ownership, pause, permanent closure, protected withdrawals, minimum token quote.
-- The remaining 500,000 ISL stay in deployer wallet. No additional reserve allocation is automated.
-- Only Ganache chain ID 1337 and Sepolia chain ID 11155111 are supported by the sale constructor.
+Use disposable Ganache accounts only. If the chain resets, run `npx truffle migrate --reset --network development` and `npm run export:local` again.
 
-## Sepolia — Remix + Vercel (recommended)
+## Testing
 
-1. Open https://remix.ethereum.org and deploy `contracts/DappToken.sol` using Solidity 0.8.24 and your disposable Sepolia MetaMask wallet.
-2. Deploy `contracts/TokenSale.sol` with the token contract address and rate `1000`. Pin OpenZeppelin imports to version 5.0.2 if importing directly in Remix.
-3. From the deployer wallet call `DappToken.approve(saleAddress, 500000000000000000000000)`, then `TokenSale.addInventory(500000000000000000000000)`. Both amounts are 500,000 ISL in base units (18 decimals).
-4. In Vercel → Settings → Environment Variables, add the following public settings for Production:
+| ERC-20 | Crowdsale | Total |
+| :---: | :---: | :---: |
+| **8 cases** | **11 cases** | **19 defined tests** |
 
-```env
-VITE_TOKEN_ADDRESS=<DappToken address>
-VITE_SALE_ADDRESS=<TokenSale address>
-VITE_SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
-VITE_DEPLOYMENT_BLOCK=0
+The suite covers fixed supply, transfers, allowance, purchasing, accounting, inventory, invalid transactions, authorization, pause, closure, withdrawals and two-step ownership.
+
+```bash
+npm test
+npm run console
+npm run build
 ```
 
-Use the actual TokenSale deployment block instead of 0 when known. Redeploy after changing any variable because Vite embeds these values at build time. No private key is needed in Vercel. Use a public or browser-safe RPC URL; VITE_ settings are public.
+GitHub Actions compiles and migrates contracts, runs tests against Ganache, stores test logs and builds the frontend.
 
-Open `/app/`, connect the wallet used to deploy TokenSale, select Sepolia, and the admin link appears after `owner()` is verified on-chain. `/admin/` also checks permissions. A different wallet cannot become admin just by editing environment values; ownership is controlled by the contract, and changing ownership requires the existing owner and proposed owner to sign the two-step transfer. The app checks that the sale references the configured token.
+- [Actual CI results](https://github.com/tranquynhchi2109/TokenForge/actions)
+- [Truffle Console walkthrough](docs/CONSOLE.md)
+- [Evidence checklist](docs/VERIFICATION.md)
 
-Both address overrides must be supplied together; invalid configuration disables Sepolia transactions. If no address overrides are provided, `src/deployments.json` is the fallback. Ganache remains supported with the existing export script.
+**19 defined tests is not a claim of 19 passing tests.** Consult actual logs.
 
-### Alternative: local deployment script
+## Deployment
 
-Copy .env.example to .env, configure a test-only RPC endpoint and private key for a disposable funded Sepolia wallet. Do not expose private keys to Vite or GitHub.
+<details>
+<summary><strong>Deploy contracts with Remix</strong></summary>
 
-```sh
+1. Open [Remix IDE](https://remix.ethereum.org/) and connect a disposable Sepolia wallet.
+2. Compile Solidity 0.8.24; deploy DappToken and then TokenSale with the token address and rate `1000`. Pin OpenZeppelin imports to 5.0.2 when compiling directly in Remix.
+3. To fund 500,000 ISL, call `approve(saleAddress, 500000000000000000000000)` followed by `addInventory(500000000000000000000000)`.
+4. Record contract addresses and the sale deployment block.
+
+For Etherscan verification, use the exact compiler and dependency settings used during deployment. Repository Truffle settings use Shanghai EVM and optimizer 200 runs.
+
+</details>
+
+<details>
+<summary><strong>Alternative — local deployment script</strong></summary>
+
+Copy `.env.example` to `.env` and configure a funded disposable Sepolia wallet and RPC. Keep the private key local.
+
+```bash
 npm run compile
 npm run deploy:sepolia
 npm run build
 ```
 
-The deployment script writes public addresses into src/deployments.json. You can either commit that public file after checking deployment or use the Vercel variables above. On Vercel use Vite preset, build command npm run build, output dist. No server required. Contract source verification on Etherscan is a separate manual step using compiler 0.8.24, optimizer 200, Shanghai EVM.
+The script writes public addresses to `src/deployments.json`.
 
-## Demo sequence
+</details>
 
-1. Connect MetaMask, select network, confirm contract status.
-2. Buy 0.01 test ETH at rate 1000: receive 10 ISL.
-3. Transfer ISL to another test wallet.
-4. Approve and demonstrate delegated transfer; revoke allowance afterward.
-5. View purchase events and explorer transaction hashes.
-6. Admin pauses/resumes sale, changes rate, checks authorization and withdraws test ETH.
+### Vercel configuration
 
-## Testing
+Framework: **Vite** | Build: `npm run build` | Output: `dist`
 
-See [technical diagrams](docs/ARCHITECTURE.md), [console walkthrough](docs/CONSOLE.md), and [evidence checklist](docs/VERIFICATION.md).
+```dotenv
+VITE_TOKEN_ADDRESS=0x4a6fe82022b8fd61d1402b27479e61cebb612b51
+VITE_SALE_ADDRESS=0x0952e586e4bf31a974c33591cb6fb07bc9739907
+VITE_SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
+VITE_DEPLOYMENT_BLOCK=12243754
+```
 
-Run npm test with Ganache active. The suite covers initialization, transfer, allowance, purchase accounting, rejected transactions, pause/close, withdrawal, ownership and access control. Actual pass/fail must be recorded after running; no results are fabricated.
+Supply both addresses together, replace addresses and block for any new deployment, and redeploy after changes. Without overrides, the app uses `src/deployments.json`.
+
+> [!WARNING]
+> Every VITE_ variable is public. Never expose private keys, seed phrases or secret credentials.
+
+### Demo walkthrough
+
+1. Connect MetaMask and choose Sepolia.
+2. Check rate and inventory; at rate 1000, 0.01 test ETH buys 10 ISL if stock is sufficient.
+3. Transfer ISL to another disposable wallet.
+4. Approve, demonstrate transferFrom and revoke remaining allowance.
+5. Load events and inspect the transaction on Etherscan.
+6. Demonstrate irreversible admin operations on a separate local deployment.
+
+Do not permanently close or transfer ownership of the live demo solely for testing.
+
+## Project structure
+
+```text
+TokenForge/
+├── contracts/              # ERC-20 & crowdsale contracts
+│   ├── DappToken.sol
+│   ├── TokenSale.sol
+│   └── Migrations.sol
+├── migrations/             # Truffle deployment
+├── test/                   # Contract unit tests
+├── scripts/                # Deployment / address export
+├── src/
+│   ├── main.tsx            # User & admin interfaces
+│   ├── chain.ts            # ABI, networks, provider
+│   ├── history.tsx         # On-chain event queries
+│   ├── deployments.json
+│   └── style.css
+├── app/                    # User application
+├── admin/                  # Admin console
+├── public/                 # Brand assets
+├── docs/                   # Technical documentation
+├── .github/workflows/      # CI
+├── truffle-config.js
+├── vite.config.ts
+└── package.json
+```
+
+## Documentation
+
+| Resource | Description |
+| :--- | :--- |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Use case, data model and sequence diagrams |
+| [CONSOLE.md](docs/CONSOLE.md) | Local Blockchain practice |
+| [VERIFICATION.md](docs/VERIFICATION.md) | Test scenarios and evidence |
+| [EIP-20](https://eips.ethereum.org/EIPS/eip-20) | Token standard |
+| [Solidity](https://docs.soliditylang.org/en/v0.8.24/) | Language reference |
+| [OpenZeppelin](https://docs.openzeppelin.com/contracts/5.x/) | Contract utilities |
+| [Ethers.js](https://docs.ethers.org/v6/) | Web3 integration |
+| [Truffle archive](https://archive.trufflesuite.com/docs/truffle/) | Legacy coursework tooling |
 
 ## Scope and limitations
 
-Educational prototype, not audited. The UI uses real RPC data, no fake statistics. The transaction table stores current-session submissions. On-chain personal token transfers, approvals, purchases and administrative events can be read in 1,000-block pages, with a jump-to-block option. This is a bounded RPC reader, not an exhaustive indexer. No off-chain indexer, no SQL, no mainnet deployment. Truffle/Ganache are legacy tools retained to match the course. No real investment offering.
+- Educational testnet prototype, not audited for production.
+- Event history reads 1,000-block pages with manual navigation, not an exhaustive indexer.
+- Session transaction submissions are not persistent account history.
+- Truffle/Ganache are legacy tools retained to match the course.
+- Contract source verification and test results require independent confirmation.
 
-## References
+---
 
-- https://eips.ethereum.org/EIPS/eip-20
-- https://docs.openzeppelin.com/contracts/5.x/
-- https://archive.trufflesuite.com/docs/truffle/
-- https://docs.ethers.org/v6/
+<div align="center">
+
+<img src="public/logo.svg" width="56" alt="TokenForge logo" />
+
+### Built to learn. Built on Ethereum.
+
+**Trần Quỳnh Chi** · Quy Nhon University
+
+Blockchain and Applications — Individual coursework
+
+[GitHub](https://github.com/tranquynhchi2109) · [TokenForge](https://tokenforge-lac.vercel.app/)
+
+*Thank you for exploring TokenForge.*
+
+</div>
