@@ -1,0 +1,10 @@
+const fs=require("fs");
+const id=process.argv[2]||"1337";
+if(!["1337","11155111"].includes(id))throw Error("Test networks only");
+const token=require("../build/contracts/DappToken.json").networks[id]?.address;
+const sale=require("../build/contracts/TokenSale.json").networks[id]?.address;
+if(!token||!sale)throw Error("Deploy contracts first");
+const path="src/deployments.json";
+const data=JSON.parse(fs.readFileSync(path,"utf8"));
+data[id]={token,sale,startBlock:0};fs.writeFileSync(path,JSON.stringify(data,null,2)+"\n");
+console.log(data[id]);

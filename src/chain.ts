@@ -1,0 +1,32 @@
+import {Contract, BrowserProvider, JsonRpcProvider, formatUnits, parseUnits, isAddress, ZeroAddress} from 'ethers';
+import deployments from './deployments.json';
+export type Deployment = {token:string;sale:string;startBlock:number};
+export const configs = deployments as Record<string,Deployment>;
+export const networks:Record<string,{name:string;rpc:string;explorer:string}> = {
+ '1337':{name:'Ganache Local',rpc:'http://127.0.0.1:7545',explorer:''},
+ '11155111':{name:'Sepolia',rpc:'https://ethereum-sepolia-rpc.publicnode.com',explorer:'https://sepolia.etherscan.io'}
+};
+export const tokenAbi=[
+ 'function totalSupply() view returns(uint256)','function balanceOf(address) view returns(uint256)','function allowance(address,address) view returns(uint256)',
+ 'function transfer(address,uint256) returns(bool)','function approve(address,uint256) returns(bool)','function transferFrom(address,address,uint256) returns(bool)',
+ 'event Transfer(address indexed from,address indexed to,uint256 value)','event Approval(address indexed owner,address indexed spender,uint256 value)'
+];
+export const saleAbi=[
+ 'function token() view returns(address)','function rate() view returns(uint256)','function weiRaised() view returns(uint256)','function tokensSold() view returns(uint256)',
+ 'function availableTokens() view returns(uint256)','function paused() view returns(bool)','function saleClosed() view returns(bool)','function owner() view returns(address)','function pendingOwner() view returns(address)',
+ 'function purchasedTokens(address) view returns(uint256)','function buyTokensWithMinimum(uint256) payable','function setRate(uint256)','function pause()','function unpause()','function closeSale()',
+ 'function withdrawETH()','function withdrawUnsoldTokens()','function addInventory(uint256)','function transferOwnership(address)','function acceptOwnership()',
+ 'event TokensPurchased(address indexed buyer,uint256 ethAmount,uint256 tokenAmount)'
+];
+export type Injected = ConstructorParameters<typeof BrowserProvider>[0] & {on?:(event:string,fn:()=>void)=>void;removeListener?:(event:string,fn:()=>void)=>void};
+export const injected=()=> (window as Window & {ethereum?:Injected}).ethereum;
+export function readProvider(id:string){return new JsonRpcProvider(networks[id].rpc,Number(id),{staticNetwork:true});}
+export function contracts(id:string,p:JsonRpcProvider|BrowserProvider|Awaited<ReturnType<BrowserProvider['getSigner']>>){
+ const d=configs[id];if(!d)throw Error('Chưa triển khai contract cho mạng này.');
+ return {token:new Contract(d.token,tokenAbi,p),sale:new Contract(d.sale,saleAbi,p)};
+}
+export function amount(v:string,zero=false){if(!/^\d+(\.\d{1,18})?$/.test(v))throw Error('Nhập số hợp lệ, tối đa 18 chữ số thập phân.');const n=parseUnits(v,18);if(n<0n||(!zero&&n===0n))throw Error('Số lượng phải lớn hơn 0.');return n;}
+export function address(v:string){if(!isAddress(v)||v.toLowerCase()===ZeroAddress)throw Error('Địa chỉ ví không hợp lệ.');return v;}
+export const fmt=(v:bigint)=>formatUnits(v,18).replace(/\.0$/,'');
+export const short=(s:string)=>s? s.slice(0,6)+'…'+s.slice(-4):'—';
+export function errorMessage(e:unknown){const x=e as {code?:string|number;shortMessage?:string;reason?:string;message?:string;info?:{error?:{code?:number}}};if(x.code===4001||x.code==='ACTION_REJECTED'||x.info?.error?.code===4001)return 'Bạn đã từ chối giao dịch.';if(x.code==='INSUFFICIENT_FUNDS')return 'Không đủ ETH để thanh toán và trả phí gas.';return x.reason||x.shortMessage||x.message||'Lỗi không xác định.';}
