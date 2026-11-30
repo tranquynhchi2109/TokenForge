@@ -20,7 +20,7 @@ export const saleAbi=[
 ];
 export type Injected = ConstructorParameters<typeof BrowserProvider>[0] & {on?:(event:string,fn:()=>void)=>void;removeListener?:(event:string,fn:()=>void)=>void};
 export const injected=()=> (window as Window & {ethereum?:Injected}).ethereum;
-export function readProvider(id:string){return new JsonRpcProvider(networks[id].rpc,Number(id),{staticNetwork:true});}
+export function readProvider(id:string){return new JsonRpcProvider(networks[id].rpc,Number(id));}
 export function contracts(id:string,p:JsonRpcProvider|BrowserProvider|Awaited<ReturnType<BrowserProvider['getSigner']>>){
  const d=configs[id];if(!d)throw Error('Chưa triển khai contract cho mạng này.');
  return {token:new Contract(d.token,tokenAbi,p),sale:new Contract(d.sale,saleAbi,p)};
