@@ -1,0 +1,31 @@
+name: TokenForge checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --no-audit --no-fund
+      - run: npm run compile
+      - name: Start Ganache and run contract tests
+        shell: bash
+        run: |
+          npm run chain > /tmp/ganache.log 2>&1 &
+          trap 'cat /tmp/ganache.log' ERR
+          for i in {1..60}; do
+            if curl -fsS -X POST -H 'Content-Type: application/json' --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' http://127.0.0.1:7545 | grep -q '0x539'; then break; fi
+            sleep 1
+          done
+          npm run migrate
+          npm run export:local
+          npm test
+      - run: npm run build
