@@ -36,7 +36,27 @@ Open http://127.0.0.1:5173. Add Ganache network to MetaMask (RPC http://127.0.0.
 - The remaining 500,000 ISL stay in deployer wallet. No additional reserve allocation is automated.
 - Only Ganache chain ID 1337 and Sepolia chain ID 11155111 are supported by the sale constructor.
 
-## Sepolia
+## Sepolia — Remix + Vercel (recommended)
+
+1. Open https://remix.ethereum.org and deploy `contracts/DappToken.sol` using Solidity 0.8.24 and your disposable Sepolia MetaMask wallet.
+2. Deploy `contracts/TokenSale.sol` with the token contract address and rate `1000`. Pin OpenZeppelin imports to version 5.0.2 if importing directly in Remix.
+3. From the deployer wallet call `DappToken.approve(saleAddress, 500000000000000000000000)`, then `TokenSale.addInventory(500000000000000000000000)`. Both amounts are 500,000 ISL in base units (18 decimals).
+4. In Vercel → Settings → Environment Variables, add the following public settings for Production:
+
+```env
+VITE_TOKEN_ADDRESS=<DappToken address>
+VITE_SALE_ADDRESS=<TokenSale address>
+VITE_SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
+VITE_DEPLOYMENT_BLOCK=0
+```
+
+Use the actual TokenSale deployment block instead of 0 when known. Redeploy after changing any variable because Vite embeds these values at build time. No private key is needed in Vercel. Use a public or browser-safe RPC URL; VITE_ settings are public.
+
+Open `/app/`, connect the wallet used to deploy TokenSale, select Sepolia, and the admin link appears after `owner()` is verified on-chain. `/admin/` also checks permissions. A different wallet cannot become admin just by editing environment values; ownership is controlled by the contract, and changing ownership requires the existing owner and proposed owner to sign the two-step transfer. The app checks that the sale references the configured token.
+
+Both address overrides must be supplied together; invalid configuration disables Sepolia transactions. If no address overrides are provided, `src/deployments.json` is the fallback. Ganache remains supported with the existing export script.
+
+### Alternative: local deployment script
 
 Copy .env.example to .env, configure a test-only RPC endpoint and private key for a disposable funded Sepolia wallet. Do not expose private keys to Vite or GitHub.
 
@@ -46,7 +66,7 @@ npm run deploy:sepolia
 npm run build
 ```
 
-The deployment script writes public addresses into src/deployments.json. Commit that public file after checking deployment. On Vercel use Vite preset, build command npm run build, output dist. No server required. Contract source verification on Etherscan is a separate manual step using compiler 0.8.24, optimizer 200, Shanghai EVM.
+The deployment script writes public addresses into src/deployments.json. You can either commit that public file after checking deployment or use the Vercel variables above. On Vercel use Vite preset, build command npm run build, output dist. No server required. Contract source verification on Etherscan is a separate manual step using compiler 0.8.24, optimizer 200, Shanghai EVM.
 
 ## Demo sequence
 

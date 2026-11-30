@@ -1,7 +1,7 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {BrowserProvider, type ContractTransactionResponse} from 'ethers';
-import {configs,networks,contracts,injected,readProvider,fmt,amount,address,short,errorMessage} from './chain';
+import {configs,sepoliaConfigError,networks,contracts,injected,readProvider,fmt,amount,address,short,errorMessage} from './chain';
 import './style.css';
 
 type Page='Tổng quan'|'Mua token'|'Ví của tôi'|'Chuyển token'|'Ủy quyền'|'Giao dịch'|'Quản trị';
@@ -17,7 +17,7 @@ function NavIcon({index}:{index:number}){
 function walletDisconnected(){try{return sessionStorage.getItem('tokenforge:disconnected')==='1';}catch{return false;}}
 function rememberDisconnect(value:boolean){try{if(value)sessionStorage.setItem('tokenforge:disconnected','1');else sessionStorage.removeItem('tokenforge:disconnected');}catch{/* storage unavailable */}}
 function App(){
- const [page,setPage]=useState<Page>(adminArea?'Quản trị':'Tổng quan'),[net,setNet]=useState(configs['11155111']||!configs['1337']?'11155111':'1337'),[wallet,setWallet]=useState(''),[snap,setSnap]=useState(blank),[ready,setReady]=useState(false);
+ const [page,setPage]=useState<Page>(adminArea?'Quản trị':'Tổng quan'),[net,setNet]=useState(configs['11155111']||sepoliaConfigError||!configs['1337']?'11155111':'1337'),[wallet,setWallet]=useState(''),[snap,setSnap]=useState(blank),[ready,setReady]=useState(false);
  const [notice,setNotice]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[hash,setHash]=useState(''),[txs,setTxs]=useState<Tx[]>([]);
  const [eth,setEth]=useState('0.01'),[to,setTo]=useState(''),[qty,setQty]=useState(''),[spender,setSpender]=useState(''),[owner,setOwner]=useState(''),[allow,setAllow]=useState(''),[rate,setRate]=useState('1000'),[inventory,setInventory]=useState(''),[newOwner,setNewOwner]=useState('');
  const [events,setEvents]=useState<{hash:string;buyer:string;eth:string;tokens:string;block:number}[]>([]),[eventsNotice,setEventsNotice]=useState('');
@@ -103,7 +103,7 @@ function App(){
  return <div className={adminArea?"layout admin-layout":"layout"}><a className="skip" href="#main-content">Đến nội dung chính</a><aside><a className="brand" href="/"><img src="/logo.svg" width="38" height="38" alt=""/><div>TokenForge<small>{adminArea?"Trung tâm quản trị":"Không gian giao dịch"}</small></div></a><div className="navlabel">{adminArea?"ĐIỀU HÀNH HỆ THỐNG":"QUẢN LÝ TÀI SẢN"}</div><nav aria-label="Chức năng">{adminArea?<>{isAdmin&&<><a className="nav active" href="#admin-overview"><NavIcon index={0}/>Tổng quan quản trị</a><a className="nav" href="#admin-sale"><NavIcon index={6}/>Điều hành mở bán</a><a className="nav" href="#admin-assets"><NavIcon index={2}/>Quản lý tài sản</a><a className="nav" href="#admin-owner"><NavIcon index={4}/>Quyền quản trị</a></>}<a className="nav" href="/app/">← Về ứng dụng</a></>:<>{pages.map((p,i)=><button key={p} onClick={()=>{setPage(p);setNotice('');}} aria-current={page===p?"page":undefined} className={page===p?'nav active':'nav'}><NavIcon index={i}/>{p}</button>)}{isAdmin&&<a className="nav admin-entry" href="/admin/"><NavIcon index={6}/>Khu vực quản trị <span aria-hidden="true">↗</span></a>}</>}</nav><div className="asidefoot"><a href="/">← Về trang giới thiệu</a><small>TokenForge · Đồ án học tập</small></div></aside>
  <main id="main-content"><header><div><span className="eyebrow">{adminArea?"QUẢN TRỊ / TOKENFORGE":"ỨNG DỤNG / TOKENFORGE"}</span><h1>{page}</h1></div><div className="header-actions"><span className={isAdmin?"role-label elevated":"role-label"}>{role}</span><select aria-label="Mạng Blockchain" value={net} disabled={busy} onChange={e=>{invalidate();setNet(e.target.value);setEvents([]);setNotice('');setAllow('');}}>{Object.entries(networks).map(([id,n])=><option key={id} value={id}>{n.name}</option>)}</select><button onClick={switchNetwork} disabled={busy}>Đổi mạng ví</button><button className="primary" disabled={busy} onClick={wallet?disconnect:connect}>{wallet?short(wallet)+' · Ngắt':'Kết nối ví'}</button></div></header>
  <div className="banner"><span className="dot"/> Mạng thử nghiệm {network.name} <span className="banner-note">Không sử dụng tiền thật</span></div>
- {!deployment&&<div className="warning">Chưa triển khai hợp đồng trên {network.name}. Các chức năng giao dịch sẽ khả dụng khi kết nối hợp đồng.</div>}
+ {!deployment&&<div className="warning" role="alert">{net==='11155111'&&sepoliaConfigError?sepoliaConfigError:<>Chưa triển khai hợp đồng trên {network.name}. Các chức năng giao dịch sẽ khả dụng khi kết nối hợp đồng.</>}</div>}
  {notice&&<div role="alert" className="warning">{notice}<button aria-label="Đóng thông báo" onClick={()=>setNotice('')}>×</button></div>}
  {wallet&&walletChecked&&!sameNetwork&&<div className="warning" role="alert">Ví đang ở mạng khác. Chuyển sang {network.name} trước khi giao dịch.</div>}
  {status&&<div role="status" className="notice">{status} {hash&&txLink(hash)}</div>}
